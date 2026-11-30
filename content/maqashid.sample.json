@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "rule-contoh-dpd",
+      "metric": "demographic_parity_difference",
+      "principle": "[CONTOH - ISI DENGAN SUMBER YANG DIVERIFIKASI]",
+      "maqasid": "[CONTOH - ISI DENGAN SUMBER YANG DIVERIFIKASI]",
+      "sources": [
+        {
+          "type": "qaidah",
+          "reference": "[CONTOH - ISI DENGAN SUMBER YANG DIVERIFIKASI]",
+          "text_id": "[CONTOH - ISI DENGAN SUMBER YANG DIVERIFIKASI]"
+        }
+      ],
+      "narrative": {
+        "ok": "[CONTOH - ISI DENGAN SUMBER YANG DIVERIFIKASI] Status: memenuhi ambang keadilan.",
+        "warning": "[CONTOH - ISI DENGAN SUMBER YANG DIVERIFIKASI] Status: perlu perhatian.",
+        "danger": "[CONTOH - ISI DENGAN SUMBER YANG DIVERIFIKASI] Status: terindikasi bias tinggi."
+      }
+    }
+  ]
+}
