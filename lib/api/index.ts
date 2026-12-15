@@ -13,18 +13,20 @@ import {
   AuditResultSchema,
   DatasetSchema,
   DebiasResultSchema,
+  HealthResponseSchema,
   TradeoffPointSchema,
   TrainResultSchema,
   WhatIfResultSchema,
   type AuditResult,
   type Dataset,
   type DebiasResult,
+  type HealthResponse,
   type TradeoffPoint,
   type TrainResult,
   type WhatIfResult,
 } from "@/lib/schemas";
 
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
 
 function mockDelay(): Promise<void> {
   const ms = 400 + Math.floor(Math.random() * 400);
@@ -58,6 +60,19 @@ export interface RunWhatIfPayload {
   modelId: string;
   features: Record<string, string | number | boolean>;
   sensitiveAttribute?: string;
+}
+
+export async function getHealth(): Promise<HealthResponse> {
+  if (USE_MOCK) {
+    return {
+      status: "ok",
+      service: "Mizan Mock API",
+      version: "mock",
+      defaultDatasetsLoaded: MOCK_DATASETS.length,
+      timestamp: new Date().toISOString(),
+    };
+  }
+  return apiFetch("/api/health", { method: "GET" }, HealthResponseSchema);
 }
 
 export async function listDatasets(): Promise<Dataset[]> {

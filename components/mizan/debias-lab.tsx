@@ -99,31 +99,56 @@ export function DebiasLab() {
   const [method, setMethod] = useState<DebiasMethod>("reweighing");
   const [sensitiveAttr, setSensitiveAttr] = useState<string>(attributes[0]);
   const [eps, setEps] = useState<number>(0.05);
-  const [debiasResult, setDebiasResult] = useState<DebiasResult | null>(null);
+  const [debiasResult, setDebiasResult] = useState<DebiasResult | null>(
+    session.lastDebias
+  );
 
   const activeAttr = attributes.includes(sensitiveAttr)
     ? sensitiveAttr
     : attributes[0];
 
+  const targetModelId = session.originalModelId ?? session.modelId;
+
   const debiasMutation = useRunDebias();
   const tradeoffQuery = useTradeoff(
-    session.modelId
-      ? { modelId: session.modelId, sensitiveAttribute: activeAttr }
+    targetModelId
+      ? { modelId: targetModelId, sensitiveAttribute: activeAttr }
       : undefined
   );
 
   async function handleRunDebias() {
-    if (!session.modelId) return;
+    if (!targetModelId) return;
 
     const result = await debiasMutation.mutateAsync({
-      modelId: session.modelId,
+      modelId: targetModelId,
       sensitiveAttribute: activeAttr,
       method,
       eps: method === "exponentiated_gradient" ? eps : undefined,
     });
 
     setDebiasResult(result);
-    session.setSession({ debiasId: result.debiasId });
+    session.setSession({
+      originalModelId: targetModelId,
+      debiasId: result.debiasId,
+      lastDebias: result,
+    });
+  }
+
+  function handleActivateDebiasedModel() {
+    if (!debiasResult) return;
+    session.setSession({
+      originalModelId: session.originalModelId ?? debiasResult.modelId,
+      modelId: debiasResult.debiasedModelId,
+      debiasId: debiasResult.debiasId,
+      lastDebias: debiasResult,
+    });
+  }
+
+  function handleRestoreOriginalModel() {
+    if (!session.originalModelId) return;
+    session.setSession({
+      modelId: session.originalModelId,
+    });
   }
 
   return (
@@ -235,16 +260,35 @@ export function DebiasLab() {
             </div>
           )}
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               type="button"
-              disabled={!session.modelId || debiasMutation.isPending}
+              disabled={!targetModelId || debiasMutation.isPending}
               onClick={() => void handleRunDebias()}
             >
               {debiasMutation.isPending
                 ? "Memproses Debiasing..."
                 : "Jalankan Debiasing"}
             </Button>
+            {debiasResult && (
+              session.modelId === debiasResult.debiasedModelId ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleRestoreOriginalModel}
+                >
+                  Kembalikan Model Awal
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleActivateDebiasedModel}
+                >
+                  Gunakan Model Hasil Debias sebagai Model Aktif
+                </Button>
+              )
+            )}
             {session.debiasId && (
               <span className="text-xs text-muted-foreground">
                 Debias terakhir: {session.debiasId}

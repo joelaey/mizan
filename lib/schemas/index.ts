@@ -113,6 +113,14 @@ export const ApiErrorSchema = z.object({
   status: z.number().int().optional(),
 });
 
+export const HealthResponseSchema = z.object({
+  status: z.literal("ok"),
+  service: z.string(),
+  version: z.string(),
+  defaultDatasetsLoaded: z.number().int().nonnegative(),
+  timestamp: z.string(),
+});
+
 export type DatasetColumn = z.infer<typeof DatasetColumnSchema>;
 export type Dataset = z.infer<typeof DatasetSchema>;
 export type TrainResult = z.infer<typeof TrainResultSchema>;
@@ -125,3 +133,4 @@ export type TradeoffPoint = z.infer<typeof TradeoffPointSchema>;
 export type TopFactor = z.infer<typeof TopFactorSchema>;
 export type WhatIfResult = z.infer<typeof WhatIfResultSchema>;
 export type ApiError = z.infer<typeof ApiErrorSchema>;
+export type HealthResponse = z.infer<typeof HealthResponseSchema>;

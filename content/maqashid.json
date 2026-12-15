@@ -1,4 +1,74 @@
 {
-  "version": 0,
-  "rules": []
+  "version": 1,
+  "rules": [
+    {
+      "id": "rule-dpd-al-adl-musawah",
+      "metric": "demographic_parity_difference",
+      "principle": "Al-'Adl & Al-Musawah",
+      "maqasid": "Kesetaraan Akses & Penegakan Keadilan Muamalah",
+      "sources": [
+        {
+          "type": "quran",
+          "reference": "QS. An-Nisa [4]: 58",
+          "text_id": "Perintah menunaikan amanah kepada yang berhak dan menetapkan keputusan di antara manusia secara adil."
+        },
+        {
+          "type": "quran",
+          "reference": "QS. Al-Hujurat [49]: 13",
+          "text_id": "Penegasan kesetaraan derajat kemanusiaan sehingga perbedaan atribut demografis tidak boleh menjadi dasar diskriminasi dalam akses pembiayaan."
+        }
+      ],
+      "narrative": {
+        "ok": "Tingkat persetujuan antarkelompok berada dalam ambang batas seimbang, selaras dengan prinsip keadilan (Al-'Adl) dan kesetaraan akses (Al-Musawah).",
+        "warning": "Terdapat kesenjangan moderat pada tingkat persetujuan antarkelompok. Disarankan pemantauan berkala dan evaluasi mitigasi agar tetap selaras dengan Al-'Adl dan Al-Musawah.",
+        "danger": "Terdeteksi disparitas persetujuan yang tinggi antarkelompok. Kondisi ini berpotensi mencederai prinsip Al-'Adl dan Al-Musawah sehingga direkomendasikan menjalankan mitigasi bias."
+      }
+    },
+    {
+      "id": "rule-eod-al-adl",
+      "metric": "equalized_odds_difference",
+      "principle": "Al-'Adl",
+      "maqasid": "Objektivitas Penilaian Tanpa Sentimen Kelompok",
+      "sources": [
+        {
+          "type": "quran",
+          "reference": "QS. Al-Ma'idah [5]: 8",
+          "text_id": "Perintah menegakkan keadilan serta larangan membiarkan kebencian atau sentimen terhadap suatu kelompok mendorong perlakuan yang tidak adil."
+        },
+        {
+          "type": "hadith",
+          "reference": "HR. Ibnu Majah no. 2340 & Malik dalam Al-Muwaththa'",
+          "text_id": "Kaidah nabawi 'La dharar wa la dhirar' — tidak boleh menimbulkan kemudaratan bagi diri sendiri maupun bagi pihak lain, termasuk kerugian akibat kesalahan penolakan atau pembiayaan yang tidak adil."
+        }
+      ],
+      "narrative": {
+        "ok": "Selisih tingkat ketepatan prediksi (TPR dan FPR) antarkelompok berada dalam ambang adil sehingga pemohon layak memperoleh perlakuan objektif.",
+        "warning": "Terdapat selisih moderat pada akurasi prediksi antarkelompok. Perlu evaluasi lanjutan agar tidak menimbulkan kesalahan penolakan yang merugikan kelompok tertentu.",
+        "danger": "Selisih TPR/FPR antarkelompok melebihi ambang aman, menandakan perlakuan model yang tidak objektif antar kelompok dan berisiko menimbulkan kemudaratan (dharar)."
+      }
+    },
+    {
+      "id": "rule-dir-hifz-al-mal",
+      "metric": "disparate_impact_ratio",
+      "principle": "Hifz al-Mal",
+      "maqasid": "Perlindungan Harta & Pencegahan Eksklusi Finansial",
+      "sources": [
+        {
+          "type": "quran",
+          "reference": "QS. Al-Baqarah [2]: 279",
+          "text_id": "Prinsip la tazhlimuna wa la tuzhlamun — larangan menzalimi dan larangan dizalimi dalam transaksi pembiayaan."
+        },
+        {
+          "type": "hadith",
+          "reference": "HR. Ibnu Majah no. 2340 & Malik dalam Al-Muwaththa'",
+          "text_id": "Kaidah nabawi 'La dharar wa la dhirar' — pencegahan eksklusi finansial yang merugikan usaha mikro layak."
+        }
+      ],
+      "narrative": {
+        "ok": "Rasio penerimaan kelompok minoritas terhadap mayoritas memenuhi kaidah keadilan (>= 0,80), menjaga perlindungan harta dan akses usaha mikro (Hifz al-Mal).",
+        "warning": "Rasio penerimaan antarkelompok berada pada zona perhatian (0,60–0,79). Diperlukan pemantauan agar tidak terjadi eksklusi finansial yang merugikan pemohon layak.",
+        "danger": "Rasio penerimaan antarkelompok berada di bawah 0,60, mengindikasikan eksklusi signifikan pada kelompok tertentu yang bertentangan dengan prinsip perlindungan harta (Hifz al-Mal)."
+      }
+    }
+  ]
 }

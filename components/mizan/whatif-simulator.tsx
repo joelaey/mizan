@@ -73,10 +73,18 @@ export function WhatIfSimulator() {
   const [result, setResult] = useState<WhatIfResult | null>(null);
 
   const dataset = datasetQuery.data;
-  const attrs =
-    sensitiveAttributes.length > 0
-      ? sensitiveAttributes
-      : dataset?.sensitiveAttributes ?? [];
+  const attrs = useMemo(() => {
+    const rawAttrs =
+      sensitiveAttributes.length > 0
+        ? sensitiveAttributes
+        : dataset?.sensitiveAttributes ?? [];
+    if (!dataset) return rawAttrs;
+    const categoricalAttrs = rawAttrs.filter((attr) => {
+      const col = dataset.columns.find((c) => c.name === attr);
+      return col && (col.type === "categorical" || col.type === "boolean");
+    });
+    return categoricalAttrs.length > 0 ? categoricalAttrs : rawAttrs;
+  }, [dataset, sensitiveAttributes]);
 
   const featureColumns = useMemo(() => {
     if (!dataset) return [];

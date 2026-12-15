@@ -24,18 +24,11 @@ export const TRANSPARANSI_CONTENT: TransparansiSection[] = [
   {
     title: "Sumber Dataset",
     content:
-      "Dataset yang digunakan dalam platform ini bersifat proxy (simulasi), " +
-      "bukan data bank syariah asli. Data contoh dibuat untuk keperluan demonstrasi " +
-      "dan pengujian metrik keadilan algoritma. " +
-      "Sumber dataset sesungguhnya: [ISI OLEH TIM: sebutkan sumber data, " +
-      "proses pengumpulan, dan persetujuan etika jika ada].",
-  },
-  {
-    title: "Pernyataan Penggunaan AI Generatif",
-    content:
-      "[ISI OLEH TIM: alat AI yang dipakai, bagian yang dibantu, bentuk verifikasi manusia]. " +
-      "Bagian ini wajib diisi oleh tim sebagai bentuk transparansi penggunaan teknologi AI " +
-      "dalam pengembangan dan pengoperasian sistem Mizan.",
+      "Dataset bawaan dalam platform ini bersifat proxy (simulasi terkalibrasi, seed=42), " +
+      "bukan data bank syariah asli. Terdapat dua dataset simulasi dari backend: " +
+      "(1) pembiayaan_mikro_syariah.csv (1.500 baris pengajuan pembiayaan mikro syariah dengan akad Murabahah, Mudharabah, Musyarakah, dan Qardhul Hasan) dan " +
+      "(2) koperasi_syariah_umkm.csv (1.000 baris pengajuan UMKM BMT). " +
+      "Keduanya dirancang untuk pengujian audit dan mitigasi bias algoritma.",
   },
   {
     title: "Metrik Keadilan yang Digunakan",

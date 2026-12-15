@@ -44,7 +44,10 @@ import { cn } from "@/lib/utils";
 
 const MAX_CSV_BYTES = 5 * 1024 * 1024;
 
-type ModelAlgorithm = "logistic_regression" | "random_forest";
+type ModelAlgorithm =
+  | "logistic_regression"
+  | "random_forest"
+  | "gradient_boosting";
 
 const STEPS = [
   { id: 1, label: "Pilih Dataset" },
@@ -179,6 +182,9 @@ export function DataWorkflow() {
     session.setSession({
       datasetId: selectedDatasetId,
       modelId: result.modelId,
+      originalModelId: result.modelId,
+      debiasId: null,
+      lastDebias: null,
       targetColumn,
       sensitiveAttributes,
     });
@@ -510,7 +516,8 @@ export function DataWorkflow() {
                       onValueChange={(val) => {
                         if (
                           val === "logistic_regression" ||
-                          val === "random_forest"
+                          val === "random_forest" ||
+                          val === "gradient_boosting"
                         ) {
                           setAlgorithm(val);
                         }
@@ -525,6 +532,9 @@ export function DataWorkflow() {
                         </SelectItem>
                         <SelectItem value="random_forest">
                           Random Forest (random_forest)
+                        </SelectItem>
+                        <SelectItem value="gradient_boosting">
+                          Gradient Boosting (gradient_boosting)
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -666,7 +676,7 @@ export function DataWorkflow() {
                   ID Model: {trainResult.modelId} ({trainResult.algorithm})
                 </CardDescription>
               </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
                 <div className="rounded-lg border border-border p-3">
                   <p className="text-xs text-muted-foreground">Accuracy</p>
                   <p className="text-xl font-semibold">
@@ -689,6 +699,12 @@ export function DataWorkflow() {
                   <p className="text-xs text-muted-foreground">F1 Score</p>
                   <p className="text-xl font-semibold">
                     {formatPercent(trainResult.f1Score)}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground">AUC-ROC</p>
+                  <p className="text-xl font-semibold">
+                    {formatPercent(trainResult.aucRoc)}
                   </p>
                 </div>
               </CardContent>

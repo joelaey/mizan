@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getDataset,
+  getHealth,
   getTradeoff,
   listDatasets,
   runAudit,
@@ -18,11 +19,21 @@ import {
 } from "@/lib/api";
 
 export const apiQueryKeys = {
+  health: ["health"] as const,
   datasets: ["datasets"] as const,
   dataset: (datasetId: string) => ["datasets", datasetId] as const,
   tradeoff: (params: GetTradeoffParams) =>
     ["tradeoff", params.modelId, params.sensitiveAttribute] as const,
 };
+
+export function useBackendHealth() {
+  return useQuery({
+    queryKey: apiQueryKeys.health,
+    queryFn: getHealth,
+    retry: false,
+    staleTime: 30_000,
+  });
+}
 
 export function useDatasets() {
   return useQuery({

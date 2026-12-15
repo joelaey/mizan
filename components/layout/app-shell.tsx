@@ -17,6 +17,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { USE_MOCK } from "@/lib/api";
+import { useBackendHealth } from "@/lib/api/hooks";
 import { useSession } from "@/lib/state/session";
 import { cn } from "@/lib/utils";
 
@@ -64,6 +66,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { modelId } = useSession();
+  const healthQuery = useBackendHealth();
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -87,6 +90,25 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </div>
         <div className="flex items-center gap-2">
+          {USE_MOCK ? (
+            <Badge variant="outline" className="hidden text-xs sm:inline-flex">
+              Mode Mock
+            </Badge>
+          ) : healthQuery.isSuccess ? (
+            <Badge
+              variant="outline"
+              className="hidden border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-700 sm:inline-flex dark:text-emerald-300"
+            >
+              Backend Aktif
+            </Badge>
+          ) : healthQuery.isError ? (
+            <Badge
+              variant="outline"
+              className="hidden border-red-500/30 bg-red-500/10 text-xs text-red-700 sm:inline-flex dark:text-red-300"
+            >
+              Backend Offline
+            </Badge>
+          ) : null}
           {modelId && (
             <Badge
               variant="secondary"

@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Printer } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/mizan/status-badge";
-import { runAudit, runDebias } from "@/lib/api";
+import { runAudit } from "@/lib/api";
 import { ApiClientError } from "@/lib/api/client";
 import {
   FAIRNESS_THRESHOLDS,
@@ -69,33 +70,32 @@ const METRICS: Array<{
 ];
 
 export default function LaporanPage() {
-  const { modelId, datasetId, sensitiveAttributes } = useSession();
+  const { modelId, originalModelId, datasetId, sensitiveAttributes, lastDebias } =
+    useSession();
 
+  const auditModelId = originalModelId ?? modelId;
   const primaryAttr =
-    sensitiveAttributes.length > 0 ? sensitiveAttributes[0] : "gender";
+    lastDebias?.sensitiveAttribute ??
+    (sensitiveAttributes.length > 0 ? sensitiveAttributes[0] : "gender");
 
   const auditQuery = useQuery({
-    queryKey: ["audit", modelId, primaryAttr],
+    queryKey: ["audit", auditModelId, primaryAttr],
     queryFn: () =>
       runAudit({
-        modelId: modelId!,
+        modelId: auditModelId!,
         sensitiveAttribute: primaryAttr,
       }),
-    enabled: Boolean(modelId),
-  });
-
-  const debiasQuery = useQuery({
-    queryKey: ["debias-report", modelId, primaryAttr],
-    queryFn: () =>
-      runDebias({
-        modelId: modelId!,
-        sensitiveAttribute: primaryAttr,
-        method: "reweighing",
-      }),
-    enabled: Boolean(modelId),
+    enabled: Boolean(auditModelId),
   });
 
   const maqashidContent = getMaqashidContent();
+
+  const matchingDebias =
+    lastDebias &&
+    (lastDebias.modelId === auditModelId ||
+      lastDebias.debiasedModelId === modelId)
+      ? lastDebias
+      : null;
 
   const auditMetrics = auditQuery.data?.metrics;
   const metricStatuses: FairnessStatus[] = auditMetrics
@@ -115,17 +115,21 @@ export default function LaporanPage() {
         <Alert>
           <AlertCircle className="size-4" />
           <AlertTitle>Belum ada model aktif</AlertTitle>
-          <AlertDescription>
-            Latih model dan jalankan audit terlebih dahulu untuk membuat
-            laporan.
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Latih model dan jalankan audit terlebih dahulu untuk membuat
+              laporan.
+            </span>
+            <Link href="/data" className={buttonVariants({ size: "sm" })}>
+              Ke Halaman Data & Model
+            </Link>
           </AlertDescription>
         </Alert>
       </div>
     );
   }
 
-  const isLoading = auditQuery.isPending || debiasQuery.isPending;
-  const isError = auditQuery.isError || debiasQuery.isError;
+  const isLoading = auditQuery.isPending;
 
   return (
     <div className="space-y-6">
@@ -147,14 +151,12 @@ export default function LaporanPage() {
         </Button>
       </div>
 
-      {isError && (
+      {auditQuery.isError && (
         <Alert variant="destructive" className="print:hidden">
           <AlertCircle className="size-4" />
           <AlertTitle>Gagal memuat data laporan</AlertTitle>
           <AlertDescription>
-            {auditQuery.isError
-              ? extractErrorMessage(auditQuery.error)
-              : extractErrorMessage(debiasQuery.error)}
+            {extractErrorMessage(auditQuery.error)}
           </AlertDescription>
         </Alert>
       )}
@@ -178,7 +180,8 @@ export default function LaporanPage() {
               Laporan Audit Keadilan Algoritma — Mizan
             </h1>
             <p className="text-sm text-muted-foreground">
-              Tanggal: {formatDate()} · Model: {modelId} · Dataset: {datasetId}
+              Tanggal: {formatDate()} · Model: {auditModelId} · Dataset:{" "}
+              {datasetId}
             </p>
             <p className="text-sm text-muted-foreground">
               Atribut sensitif: {sensitiveAttributes.join(", ") || primaryAttr}
@@ -190,7 +193,7 @@ export default function LaporanPage() {
           {/* Metrik Sebelum Debias */}
           <section className="space-y-3">
             <h2 className="text-base font-semibold">
-              Metrik Keadilan — Sebelum Mitigasi
+              Metrik Keadilan — Model Awal ({primaryAttr})
             </h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -226,11 +229,11 @@ export default function LaporanPage() {
             </div>
           </section>
 
-          {/* Metrik Sesudah Debias */}
-          {debiasQuery.data && (
+          {/* Metrik Sesudah Debias (jika sudah dijalankan di Debias Lab) */}
+          {matchingDebias ? (
             <section className="space-y-3">
               <h2 className="text-base font-semibold">
-                Metrik Keadilan — Sesudah Mitigasi ({debiasQuery.data.method})
+                Metrik Keadilan — Sesudah Mitigasi ({matchingDebias.method})
               </h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -248,8 +251,8 @@ export default function LaporanPage() {
                   </thead>
                   <tbody>
                     {METRICS.map((m) => {
-                      const before = debiasQuery.data.before[m.key];
-                      const after = debiasQuery.data.after[m.key];
+                      const before = matchingDebias.before[m.key];
+                      const after = matchingDebias.after[m.key];
                       const status = getStatus(m.key, after);
                       return (
                         <tr key={m.key} className="border-b border-border/50">
@@ -269,16 +272,32 @@ export default function LaporanPage() {
                     <tr className="border-b border-border/50">
                       <td className="py-2 pr-4">Akurasi</td>
                       <td className="py-2 pr-4 text-right tabular-nums">
-                        {(debiasQuery.data.before.accuracy * 100).toFixed(1)}%
+                        {(matchingDebias.before.accuracy * 100).toFixed(1)}%
                       </td>
                       <td className="py-2 pr-4 text-right tabular-nums font-medium">
-                        {(debiasQuery.data.after.accuracy * 100).toFixed(1)}%
+                        {(matchingDebias.after.accuracy * 100).toFixed(1)}%
                       </td>
                       <td className="py-2 text-xs text-muted-foreground">—</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
+            </section>
+          ) : (
+            <section className="space-y-2 print:hidden">
+              <Alert>
+                <AlertCircle className="size-4" />
+                <AlertTitle>Mitigasi bias belum dijalankan</AlertTitle>
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Jalankan mitigasi di Debias Lab agar perbandingan sebelum vs
+                    sesudah tercantum di laporan ini.
+                  </span>
+                  <Link href="/debias" className={buttonVariants({ size: "sm" })}>
+                    Ke Debias Lab
+                  </Link>
+                </AlertDescription>
+              </Alert>
             </section>
           )}
 
