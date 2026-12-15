@@ -12,7 +12,17 @@ export class ApiClientError extends Error {
 }
 
 function getApiBaseUrl(): string {
-  return process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+  const raw = (
+    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+  ).trim();
+  if (/^https?:\/\//i.test(raw)) {
+    return raw;
+  }
+  const scheme =
+    raw.startsWith("localhost") || raw.startsWith("127.0.0.1")
+      ? "http://"
+      : "https://";
+  return `${scheme}${raw}`;
 }
 
 export async function apiFetch<T>(
